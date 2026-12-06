@@ -1,5 +1,4 @@
 @page "/"
-@rendermode InteractiveServer
 
 @using Syncfusion.Blazor.Schedule
 @using Syncfusion.Blazor.Inputs
@@ -50,17 +49,19 @@
         public string? RecurrenceException { get; set; }
         public Nullable<int> RecurrenceID { get; set; }
     }
-    public async void ExportToIcs()
+    public async Task ExportToIcs()
     {
-        await ScheduleRef.ExportToICalendarAsync();
+        var schedule = ScheduleRef ?? throw new InvalidOperationException("The scheduler is not initialized.");
+        await schedule.ExportToICalendarAsync();
     }
     public async Task OnChange(UploadChangeEventArgs args)
     {
+        var schedule = ScheduleRef ?? throw new InvalidOperationException("The scheduler is not initialized.");
         foreach (UploadFiles file in args.Files)
         {
             StreamReader reader = new StreamReader(file.File.OpenReadStream(long.MaxValue));
             string fileContent = await reader.ReadToEndAsync();
-            await ScheduleRef.ImportICalendarAsync(fileContent);
+            await schedule.ImportICalendarAsync(fileContent);
         }
     }
 }
